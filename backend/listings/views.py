@@ -37,6 +37,12 @@ def listing_detail(request, pk):
         serializer = ListingSerializer(listing)
         return Response(serializer.data)
     
+    if not request.user.is_authenticated:
+        return Response({"detail":"Authentication required"}, status=status.HTTP_401_UNAUTHORIZED)
+    
+    if listing.owner != request.user:
+        return Response({"detail" : "Authentication required"}, status=status.HTTP_403_FORBIDDEN)
+    
     elif request.method in ["PUT", "PATCH"]:
         serializer = ListingSerializer(listing, data=request.data, partial=(request.method == "PATCH"))
         
