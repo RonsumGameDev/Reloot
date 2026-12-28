@@ -6,7 +6,7 @@ class ListingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Listing
         
-        fields = ["id", "title", "description", "price", "category", "condition", "created_at", "updated_at"]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        fields = ["id", "owner", "title", "description", "price", "category", "condition", "created_at", "updated_at"]
+        read_only_fields = ["id", "owner", "created_at", "updated_at"]
         
         

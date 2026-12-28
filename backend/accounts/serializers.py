@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidateError
+from django.contrib.auth import authenticate
 
 from .models import User
 
@@ -35,3 +36,23 @@ class RegistrationSerializer(serializers.ModelSerializer):
     
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+    
+    
+class LoginSerializer(serializers.Serializer):
+    
+    
+    username = serializers.CharField()
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    
+    def validate(self, attrs):
+        username = attrs.get("username")
+        password = attrs.get("password")
+        
+        user = authenticate(username=username, password=password)
+        if not user:
+            raise serializers.ValidationError("Invalid username or password")
+        
+        attrs["user"] = user
+        
+        return attrs
+    

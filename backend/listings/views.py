@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from rest_framework.response import Response
 
@@ -9,6 +10,7 @@ from .serializers import ListingSerializer
 
 # Create your views here.
 @api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
 def listing_list(request):
     
     if request.method == "GET":
@@ -20,7 +22,7 @@ def listing_list(request):
         serializer = ListingSerializer(data=request.data)
 
         if serializer.is_valid():
-            serializer.save()
+            serializer.save(owner=request.user)
             
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         
